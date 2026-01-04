@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>光の反射・屈折実験アプリ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', 'メイリオ', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .tab {
+            padding: 15px 30px;
+            background: none;
+            border: none;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #666;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        
+        .tab:hover {
+            background: #f5f5f5;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .canvas-container {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        canvas {
+            display: block;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            cursor: crosshair;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .controls {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        
+        .control-group {
+            margin-bottom: 20px;
+        }
+        
+        .control-group label {
+            display: block;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .control-group input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            outline: none;
+            -webkit-appearance: none;
+            background: #ddd;
+        }
+        
+        .control-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .control-group input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .value-display {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 25px;
+            font-size: 16px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .info-box h3 {
+            color: #1976d2;
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+        
+        .info-box p {
+            color: #333;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+        
+        .formula {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: #667eea;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 24px;
+            }
+            
+            .tab {
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+            
+            canvas {
+                width: 100% !important;
+                height: auto !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔬 光の反射・屈折実験アプリ</h1>
+            <p>光の性質を楽しく学ぼう！</p>
+        </div>
+        
+        <div class="content">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('reflection')">反射の実験</button>
+                <button class="tab" onclick="switchTab('refraction')">屈折の実験</button>
+            </div>
+            
+            <!-- 反射タブ -->
+            <div id="reflection" class="tab-content active">
+                <div class="canvas-container">
+                    <canvas id="reflectionCanvas" width="800" height="500"></canvas>
+                </div>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label>
+                            入射角: <span class="value-display" id="reflectionAngleDisplay">45°</span>
+                        </label>
+                        <input type="range" id="reflectionAngle" min="10" max="80" value="45" step="1">
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="btn-primary" onclick="animateReflection()">光を発射！</button>
+                        <button class="btn-secondary" onclick="clearReflection()">クリア</button>
+                    </div>
+                </div>
+                
+                <div class="info-box">
+                    <h3>📚 反射の法則</h3>
+                    <div class="formula">入射角 = 反射角</div>
+                    <p>
+                        光が鏡などの表面で反射するとき、入射角（入ってくる角度）と反射角（跳ね返る角度）は必ず等しくなります。
+                        スライダーを動かして、入射角を変えても常に反射角が等しくなることを確認してみましょう！
+                    </p>
+                </div>
+            </div>
+            
+            <!-- 屈折タブ -->
+            <div id="refraction" class="tab-content">
+                <div class="canvas-container">
+                    <canvas id="refractionCanvas" width="800" height="500"></canvas>
+                </div>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label>
+                            入射角: <span class="value-display" id="refractionAngleDisplay">45°</span>
+                        </label>
+                        <input type="range" id="refractionAngle" min="10" max="80" value="45" step="1">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label>
+                            媒質の種類: <span class="value-display" id="mediumDisplay">水</span>
+                        </label>
+                        <input type="range" id="mediumType" min="0" max="2" value="1" step="1">
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="btn-primary" onclick="animateRefraction()">光を発射！</button>
+                        <button class="btn-secondary" onclick="clearRefraction()">クリア</button>
+                    </div>
+                </div>
+                
+                <div class="info-box">
+                    <h3>📚 屈折の法則（スネルの法則）</h3>
+                    <div class="formula">n₁ sin θ₁ = n₂ sin θ₂</div>
+                    <p>
+                        光が空気から水やガラスなどの透明な物質に入るとき、進む向きが曲がります。これが屈折です。
+                        媒質が密になるほど（屈折率が大きいほど）、光は垂直方向に近づきます。
+                        プールの底が浅く見えるのも、この屈折が原因です！
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // グローバル変数
+        let reflectionAngle = 45;
+        let refractionAngle = 45;
+        let mediumType = 1; // 0: ガラス, 1: 水, 2: ダイヤモンド
+        
+        const mediums = [
+            { name: 'ガラス', n: 1.5, color: '#87CEEB' },
+            { name: '水', n: 1.33, color: '#4FC3F7' },
+            { name: 'ダイヤモンド', n: 2.42, color: '#B9F6CA' }
+        ];
+        
+        // タブ切り替え
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+        
+        // 反射のキャンバス設定
+        const reflectionCanvas = document.getElementById('reflectionCanvas');
+        const reflectionCtx = reflectionCanvas.getContext('2d');
+        
+        // 屈折のキャンバス設定
+        const refractionCanvas = document.getElementById('refractionCanvas');
+        const refractionCtx = refractionCanvas.getContext('2d');
+        
+        // イベントリスナー
+        document.getElementById('reflectionAngle').addEventListener('input', (e) => {
+            reflectionAngle = parseInt(e.target.value);
+            document.getElementById('reflectionAngleDisplay').textContent = reflectionAngle + '°';
+            drawReflectionSetup();
+        });
+        
+        document.getElementById('refractionAngle').addEventListener('input', (e) => {
+            refractionAngle = parseInt(e.target.value);
+            document.getElementById('refractionAngleDisplay').textContent = refractionAngle + '°';
+            drawRefractionSetup();
+        });
+        
+        document.getElementById('mediumType').addEventListener('input', (e) => {
+            mediumType = parseInt(e.target.value);
+            document.getElementById('mediumDisplay').textContent = mediums[mediumType].name;
+            drawRefractionSetup();
+        });
+        
+        // 反射の初期描画
+        function drawReflectionSetup() {
+            reflectionCtx.clearRect(0, 0, reflectionCanvas.width, reflectionCanvas.height);
+            
+            const centerY = reflectionCanvas.height / 2;
+            
+            // 鏡を描画
+            reflectionCtx.fillStyle = '#C0C0C0';
+            reflectionCtx.fillRect(0, centerY - 5, reflectionCanvas.width, 10);
+            
+            // 法線を描画
+            reflectionCtx.strokeStyle = '#999';
+            reflectionCtx.lineWidth = 2;
+            reflectionCtx.setLineDash([5, 5]);
+            reflectionCtx.beginPath();
+            reflectionCtx.moveTo(reflectionCanvas.width / 2, 0);
+            reflectionCtx.lineTo(reflectionCanvas.width / 2, reflectionCanvas.height);
+            reflectionCtx.stroke();
+            reflectionCtx.setLineDash([]);
+            
+            // 法線ラベル
+            reflectionCtx.fillStyle = '#666';
+            reflectionCtx.font = 'bold 14px Arial';
+            reflectionCtx.fillText('法線', reflectionCanvas.width / 2 + 10, 30);
+        }
+        
+        // 屈折の初期描画
+        function drawRefractionSetup() {
+            refractionCtx.clearRect(0, 0, refractionCanvas.width, refractionCanvas.height);
+            
+            const centerY = refractionCanvas.height / 2;
+            
+            // 空気層
+            refractionCtx.fillStyle = '#E3F2FD';
+            refractionCtx.fillRect(0, 0, refractionCanvas.width, centerY);
+            
+            // 媒質層
+            refractionCtx.fillStyle = mediums[mediumType].color;
+            refractionCtx.fillRect(0, centerY, refractionCanvas.width, centerY);
+            
+            // 境界線
+            refractionCtx.strokeStyle = '#333';
+            refractionCtx.lineWidth = 3;
+            refractionCtx.beginPath();
+            refractionCtx.moveTo(0, centerY);
+            refractionCtx.lineTo(refractionCanvas.width, centerY);
+            refractionCtx.stroke();
+            
+            // 法線
+            refractionCtx.strokeStyle = '#999';
+            refractionCtx.lineWidth = 2;
+            refractionCtx.setLineDash([5, 5]);
+            refractionCtx.beginPath();
+            refractionCtx.moveTo(refractionCanvas.width / 2, 0);
+            refractionCtx.lineTo(refractionCanvas.width / 2, refractionCanvas.height);
+            refractionCtx.stroke();
+            refractionCtx.setLineDash([]);
+            
+            // ラベル
+            refractionCtx.fillStyle = '#333';
+            refractionCtx.font = 'bold 18px Arial';
+            refractionCtx.fillText('空気 (n=1.0)', 20, 30);
+            refractionCtx.fillText(mediums[mediumType].name + ' (n=' + mediums[mediumType].n + ')', 20, centerY + 30);
+            
+            // 法線ラベル
+            refractionCtx.fillStyle = '#666';
+            refractionCtx.font = 'bold 14px Arial';
+            refractionCtx.fillText('法線', refractionCanvas.width / 2 + 10, 30);
+        }
+        
+        // 反射のアニメーション
+        function animateReflection() {
+            drawReflectionSetup();
+            
+            const centerX = reflectionCanvas.width / 2;
+            const centerY = reflectionCanvas.height / 2;
+            const angleRad = reflectionAngle * Math.PI / 180;
+            
+            // 入射光の始点と終点
+            const startX = centerX - 250 * Math.sin(angleRad);
+            const startY = centerY - 250 * Math.cos(angleRad);
+            
+            // 反射光の終点
+            const endX = centerX + 250 * Math.sin(angleRad);
+            const endY = centerY - 250 * Math.cos(angleRad);
+            
+            let progress = 0;
+            
+            function animate() {
+                if (progress <= 1) {
+                    drawReflectionSetup();
+                    
+                    reflectionCtx.strokeStyle = '#FFD700';
+                    reflectionCtx.lineWidth = 5;
+                    reflectionCtx.shadowBlur = 20;
+                    reflectionCtx.shadowColor = '#FFD700';
+                    
+                    if (progress <= 0.5) {
+                        // 入射光
+                        const currentProgress = progress * 2;
+                        reflectionCtx.beginPath();
+                        reflectionCtx.moveTo(startX, startY);
+                        reflectionCtx.lineTo(
+                            startX + (centerX - startX) * currentProgress,
+                            startY + (centerY - startY) * currentProgress
+                        );
+                        reflectionCtx.stroke();
+                        
+                        // 入射角の円弧を描画（法線から入射光の方向へ）
+                        reflectionCtx.shadowBlur = 0;
+                        reflectionCtx.strokeStyle = '#FF6B6B';
+                        reflectionCtx.lineWidth = 3;
+                        reflectionCtx.beginPath();
+                        // 法線から左側に向かって円弧を描く
+                        reflectionCtx.arc(centerX, centerY, 60, -Math.PI / 2, -Math.PI / 2 - angleRad, true);
+                        reflectionCtx.stroke();
+                        
+                        // 入射角のラベル
+                        reflectionCtx.fillStyle = '#FF6B6B';
+                        reflectionCtx.font = 'bold 16px Arial';
+                        const labelAngle = -Math.PI / 2 - angleRad / 2;
+                        const labelX = centerX + 80 * Math.cos(labelAngle);
+                        const labelY = centerY + 80 * Math.sin(labelAngle);
+                        reflectionCtx.fillText('入射角: ' + reflectionAngle + '°', labelX - 80, labelY);
+                        
+                    } else {
+                        // 入射光（完全）
+                        reflectionCtx.beginPath();
+                        reflectionCtx.moveTo(startX, startY);
+                        reflectionCtx.lineTo(centerX, centerY);
+                        reflectionCtx.stroke();
+                        
+                        // 反射光
+                        const currentProgress = (progress - 0.5) * 2;
+                        reflectionCtx.strokeStyle = '#FFA500';
+                        reflectionCtx.beginPath();
+                        reflectionCtx.moveTo(centerX, centerY);
+                        reflectionCtx.lineTo(
+                            centerX + (endX - centerX) * currentProgress,
+                            centerY + (endY - centerY) * currentProgress
+                        );
+                        reflectionCtx.stroke();
+                        
+                        reflectionCtx.shadowBlur = 0;
+                        
+                        // 入射角の円弧
+                        reflectionCtx.strokeStyle = '#FF6B6B';
+                        reflectionCtx.lineWidth = 3;
+                        reflectionCtx.beginPath();
+                        reflectionCtx.arc(centerX, centerY, 60, -Math.PI / 2, -Math.PI / 2 - angleRad, true);
+                        reflectionCtx.stroke();
+                        
+                        // 入射角のラベル
+                        reflectionCtx.fillStyle = '#FF6B6B';
+                        reflectionCtx.font = 'bold 16px Arial';
+                        const labelAngle1 = -Math.PI / 2 - angleRad / 2;
+                        const labelX1 = centerX + 80 * Math.cos(labelAngle1);
+                        const labelY1 = centerY + 80 * Math.sin(labelAngle1);
+                        reflectionCtx.fillText('入射角: ' + reflectionAngle + '°', labelX1 - 80, labelY1);
+                        
+                        // 反射角の円弧（法線から反射光の方向へ）
+                        reflectionCtx.strokeStyle = '#4CAF50';
+                        reflectionCtx.lineWidth = 3;
+                        reflectionCtx.beginPath();
+                        // 法線から右側に向かって円弧を描く
+                        reflectionCtx.arc(centerX, centerY, 60, -Math.PI / 2, -Math.PI / 2 + angleRad, false);
+                        reflectionCtx.stroke();
+                        
+                        // 反射角のラベル
+                        reflectionCtx.fillStyle = '#4CAF50';
+                        reflectionCtx.font = 'bold 16px Arial';
+                        const labelAngle2 = -Math.PI / 2 + angleRad / 2;
+                        const labelX2 = centerX + 80 * Math.cos(labelAngle2);
+                        const labelY2 = centerY + 80 * Math.sin(labelAngle2);
+                        reflectionCtx.fillText('反射角: ' + reflectionAngle + '°', labelX2 + 10, labelY2);
+                    }
+                    
+                    reflectionCtx.shadowBlur = 0;
+                    
+                    progress += 0.015;
+                    requestAnimationFrame(animate);
+                }
+            }
+            
+            animate();
+        }
+        
+        // 屈折のアニメーション
+        function animateRefraction() {
+            drawRefractionSetup();
+            
+            const centerX = refractionCanvas.width / 2;
+            const centerY = refractionCanvas.height / 2;
+            const angleRad1 = refractionAngle * Math.PI / 180;
+            
+            // スネルの法則で屈折角を計算
+            const n1 = 1.0; // 空気
+            const n2 = mediums[mediumType].n;
+            const sinAngle2 = (n1 / n2) * Math.sin(angleRad1);
+            
+            // 全反射チェック
+            if (sinAngle2 > 1) {
+                alert('この角度では全反射が起こります！入射角を小さくしてください。');
+                return;
+            }
+            
+            const angleRad2 = Math.asin(sinAngle2);
+            const refractionAngle2 = angleRad2 * 180 / Math.PI;
+            
+            // 入射光の始点
+            const startX = centerX - 250 * Math.sin(angleRad1);
+            const startY = centerY - 250 * Math.cos(angleRad1);
+            
+            // 屈折光の終点
+            const endX = centerX + 250 * Math.sin(angleRad2);
+            const endY = centerY + 250 * Math.cos(angleRad2);
+            
+            let progress = 0;
+            
+            function animate() {
+                if (progress <= 1) {
+                    drawRefractionSetup();
+                    
+                    if (progress <= 0.5) {
+                        // 入射光
+                        const currentProgress = progress * 2;
+                        refractionCtx.strokeStyle = '#FF4081';
+                        refractionCtx.lineWidth = 5;
+                        refractionCtx.shadowBlur = 20;
+                        refractionCtx.shadowColor = '#FF4081';
+                        refractionCtx.beginPath();
+                        refractionCtx.moveTo(startX, startY);
+                        refractionCtx.lineTo(
+                            startX + (centerX - startX) * currentProgress,
+                            startY + (centerY - startY) * currentProgress
+                        );
+                        refractionCtx.stroke();
+                        
+                        // 入射角の円弧（法線から入射光の方向へ、左側）
+                        refractionCtx.shadowBlur = 0;
+                        refractionCtx.strokeStyle = '#FF6B6B';
+                        refractionCtx.lineWidth = 3;
+                        refractionCtx.beginPath();
+                        refractionCtx.arc(centerX, centerY, 70, -Math.PI / 2, -Math.PI / 2 - angleRad1, true);
+                        refractionCtx.stroke();
+                        
+                        // 入射角のラベル
+                        refractionCtx.fillStyle = '#FF6B6B';
+                        refractionCtx.font = 'bold 16px Arial';
+                        const labelAngle1 = -Math.PI / 2 - angleRad1 / 2;
+                        const labelX = centerX + 90 * Math.cos(labelAngle1);
+                        const labelY = centerY + 90 * Math.sin(labelAngle1);
+                        refractionCtx.fillText('入射角: ' + refractionAngle + '°', labelX - 80, labelY);
+                        
+                    } else {
+                        // 入射光（完全）
+                        refractionCtx.strokeStyle = '#FF4081';
+                        refractionCtx.lineWidth = 5;
+                        refractionCtx.shadowBlur = 20;
+                        refractionCtx.shadowColor = '#FF4081';
+                        refractionCtx.beginPath();
+                        refractionCtx.moveTo(startX, startY);
+                        refractionCtx.lineTo(centerX, centerY);
+                        refractionCtx.stroke();
+                        
+                        // 屈折光
+                        refractionCtx.strokeStyle = '#00BCD4';
+                        refractionCtx.shadowColor = '#00BCD4';
+                        const currentProgress = (progress - 0.5) * 2;
+                        refractionCtx.beginPath();
+                        refractionCtx.moveTo(centerX, centerY);
+                        refractionCtx.lineTo(
+                            centerX + (endX - centerX) * currentProgress,
+                            centerY + (endY - centerY) * currentProgress
+                        );
+                        refractionCtx.stroke();
+                        
+                        refractionCtx.shadowBlur = 0;
+                        
+                        // 入射角の円弧（左側）
+                        refractionCtx.strokeStyle = '#FF6B6B';
+                        refractionCtx.lineWidth = 3;
+                        refractionCtx.beginPath();
+                        refractionCtx.arc(centerX, centerY, 70, -Math.PI / 2, -Math.PI / 2 - angleRad1, true);
+                        refractionCtx.stroke();
+                        
+                        // 入射角のラベル
+                        refractionCtx.fillStyle = '#FF6B6B';
+                        refractionCtx.font = 'bold 16px Arial';
+                        const labelAngle1 = -Math.PI / 2 - angleRad1 / 2;
+                        const labelX1 = centerX + 90 * Math.cos(labelAngle1);
+                        const labelY1 = centerY + 90 * Math.sin(labelAngle1);
+                        refractionCtx.fillText('入射角: ' + refractionAngle + '°', labelX1 - 80, labelY1);
+                        
+                        // 屈折角の円弧（法線から屈折光の方向へ、同じ側）
+                        // 屈折光は右下に進むので、法線から右側に円弧を描く
+                        refractionCtx.strokeStyle = '#4CAF50';
+                        refractionCtx.lineWidth = 3;
+                        refractionCtx.beginPath();
+                        // 下向きの法線(Math.PI/2)から屈折光の方向へ
+                        refractionCtx.arc(centerX, centerY, 90, Math.PI / 2, Math.PI / 2 - angleRad2, true);
+                        refractionCtx.stroke();
+                        
+                        // 屈折角のラベル
+                        refractionCtx.fillStyle = '#4CAF50';
+                        refractionCtx.font = 'bold 16px Arial';
+                        const labelAngle2 = Math.PI / 2 - angleRad2 / 2;
+                        const labelX2 = centerX + 110 * Math.cos(labelAngle2);
+                        const labelY2 = centerY + 110 * Math.sin(labelAngle2);
+                        refractionCtx.fillText('屈折角: ' + refractionAngle2.toFixed(1) + '°', labelX2 + 10, labelY2);
+                    }
+                    
+                    refractionCtx.shadowBlur = 0;
+                    
+                    progress += 0.015;
+                    requestAnimationFrame(animate);
+                }
+            }
+            
+            animate();
+        }
+        
+        // クリア関数
+        function clearReflection() {
+            drawReflectionSetup();
+        }
+        
+        function clearRefraction() {
+            drawRefractionSetup();
+        }
+        
+        // 初期化
+        drawReflectionSetup();
+        drawRefractionSetup();
+    </script>
+</body>
+</html>
